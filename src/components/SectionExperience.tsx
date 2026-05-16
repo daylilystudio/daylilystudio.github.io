@@ -1,6 +1,71 @@
+import { useEffect, useRef, useCallback } from 'react';
 import data from '../data/data';
 
-const SectionExperience = () => {
+interface Props {
+  isActive?: boolean;
+}
+
+const STAGGER_DELAY = 600; // ms between each item
+
+const SectionExperience: React.FC<Props> = ({ isActive = false }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const timersRef = useRef<number[]>([]);
+
+  // Reset: remove all .animate classes, scroll to top, clear timers
+  const resetAnimation = useCallback(() => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+    itemRefs.current.forEach((item) => item?.classList.remove('animate'));
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, []);
+
+  // Play: stagger items in + auto-scroll
+  const triggerAnimation = useCallback(() => {
+    const container = scrollRef.current;
+    const items = itemRefs.current;
+    const totalItems = items.filter(Boolean).length;
+
+    items.forEach((item, i) => {
+      if (!item) return;
+
+      const timer = window.setTimeout(() => {
+        item.classList.add('animate');
+
+        // Auto-scroll the container to keep the item in view
+        if (container && i > 0) {
+          const itemTop = item.offsetTop - container.offsetTop;
+          const targetScroll = Math.max(
+            0,
+            itemTop - container.clientHeight / 2 + item.clientHeight / 2
+          );
+          container.scrollTo({ top: targetScroll, behavior: 'smooth' });
+        }
+
+        // After last item appears, scroll back to top
+        if (i === totalItems - 1) {
+          const scrollBackTimer = window.setTimeout(() => {
+            container?.scrollTo({ top: 0, behavior: 'smooth' });
+          }, 800);
+          timersRef.current.push(scrollBackTimer);
+        }
+      }, (i + 1) * STAGGER_DELAY);
+
+      timersRef.current.push(timer);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (isActive) {
+      resetAnimation();
+      // Small delay to ensure reset is applied before re-animating
+      const startTimer = window.setTimeout(triggerAnimation, 50);
+      timersRef.current.push(startTimer);
+    } else {
+      resetAnimation();
+    }
+  }, [isActive, triggerAnimation, resetAnimation]);
+
   return (
     <div
       className="section bg-primary-light bg-no-repeat bg-[size:auto_30%] lg:bg-[size:100%_30%] bg-[position:center_top] relative"
@@ -10,11 +75,18 @@ const SectionExperience = () => {
         <h2 className="flex justify-center items-center h-[30vh]">
           <img src="/img/title_experience.svg" alt="Experience" className="h-[9vh] w-auto" />
         </h2>
-        <div id='experience-content' className="pt-[2vh] pb-[6vh] h-[60vh] w-full flex flex-col items-center overflow-y-scroll">
-          {/* Timeline Line */}
+        <div
+          ref={scrollRef}
+          className="timeline-scroll pt-[2vh] h-[60vh] w-full flex flex-col items-center overflow-y-scroll"
+        >
+          {/* Timeline Items */}
           {data.experience.map((item, i) => (
-            <div key={i} className={`group flex justify-center items-center relative mb-[7vh] z-[5] 
-              ${i % 2 === 0 ? 'translate-x-[calc(50%-24px)]' : 'translate-x-[calc(-50%+24px)] flex-row-reverse text-right'}`}>
+            <div
+              key={i}
+              ref={(el) => { itemRefs.current[i] = el; }}
+              className={`timeline-item group flex justify-center items-center relative mb-[4vh] z-[5] 
+                ${i % 2 === 0 ? 'translate-x-[calc(50%-24px)]' : 'translate-x-[calc(-50%+24px)] flex-row-reverse text-right'}`}
+            >
               {/* icon */}
               <div className={`size-12 rounded-full border-4 border-primary-light bg-${item.isSchool ? 'tertiary' : 'secondary'} bg-[size:60%] bg-center bg-no-repeat`}
                 style={{ backgroundImage: `url('/img/icon_${item.isSchool ? 'school' : 'work'}.svg')` }} />

@@ -27,3 +27,34 @@
   background: #E1CD8D !important;
   /* primary-light */
 }
+
+/* Timeline auto-play animation */
+@keyframes timeline-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.timeline-item {
+  opacity: 0;
+}
+
+.timeline-item.animate {
+  animation: timeline-fade-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Hide scrollbar for timeline auto-scroll */
+.timeline-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.timeline-scroll {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

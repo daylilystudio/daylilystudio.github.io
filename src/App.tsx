@@ -50,7 +50,8 @@ const App: React.FC = () => {
         scrollingSpeed={700}
         onLeave={onLeave}
         afterLoad={afterLoad}
-        normalScrollElements='#experience-content'
+        // 區塊滾動DOM: 實務上體驗不穩定，容易在滾到底部時無法繼續滾動到下一頁。
+        // normalScrollElements='#experience-content'
         render={({ state: _state, fullpageApi }: { state: any; fullpageApi: FullpageApi }) => {
           return (
             <ReactFullpage.Wrapper>
@@ -59,7 +60,7 @@ const App: React.FC = () => {
 
               <SectionAbout />
 
-              <SectionExperience />
+              <SectionExperience isActive={currentSection === 'experience'} />
 
               <SectionSkill />
 
