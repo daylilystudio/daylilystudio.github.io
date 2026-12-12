@@ -1,0 +1,485 @@
+// 作品與每個作品的簡報頁內容（中英雙語）
+// 公司作品：只放畫面截圖與架構示意圖，不放程式碼、內部網址或設定值
+import type { IconName } from "../components/Icon";
+import type { L } from "../lib/i18n";
+
+export type Shot = { src: string; alt: L; device?: "desktop" | "mobile"; caption?: L };
+export type Item = { icon: IconName; title: L; text: L };
+
+export type Slide =
+  | { type: "points"; title: L; lead?: L; items: Item[]; shot?: Shot }
+  | { type: "flow"; title: L; lead?: L; steps: { title: L; text: L; icon: IconName }[]; notes?: Item[] }
+  | { type: "gallery"; title: L; lead?: L; shots: Shot[] }
+  | { type: "challenges"; title: L; items: { title: L; problem: L; solution: L }[]; takeaway?: L }
+  | { type: "stats"; title: L; lead?: L; items: { value: string; label: L }[] }
+  | { type: "credit"; title: L; mine: L[]; team?: L }
+  | { type: "demo"; title: L; lead?: L; demo: "login" | "sso" | "migration" | "events"; notes?: Item[] };
+
+export type Work = {
+  slug: string;
+  kind: "company" | "personal";
+  title: L;
+  subtitle: L;
+  period: string;
+  role: L;
+  tags: string[];
+  /** 卡片和封面的圖；公司作品沒有公開截圖時用 icon 做的封面 */
+  cover?: string;
+  /** 封面裁切時保留哪一部分（CSS object-position），預設置中 */
+  coverPosition?: string;
+  coverIcon?: IconName;
+  accent: string;
+  links?: { live?: string; repo?: string };
+  /** 狀態說明（例如已被新版取代） */
+  note?: L;
+  slides: Slide[];
+};
+
+const zh = (zh: string, en: string): L => ({ zh, en });
+
+export const works: Work[] = [
+  // ───────────────────────── Readmoo：Next.js 架構遷移 ─────────────────────────
+  {
+    slug: "readmoo-nextjs",
+    kind: "company",
+    title: zh("Readmoo 官網 Next.js 遷移", "Readmoo: Migrating to Next.js"),
+    subtitle: zh("新舊系統並存，逐頁把電子書平台搬到 Next.js App Router", "Moving an e-book platform to Next.js App Router, page by page, while the old site keeps running"),
+    period: "2024 – now",
+    role: zh("團隊開發", "Team project"),
+    tags: ["Next.js App Router", "ISR", "rewrites", "AWS Amplify", "i18n"],
+    cover: "/shots/readmoo-home.jpg",
+    coverIcon: "layers",
+    accent: "#3d6d99",
+    note: zh("與團隊共同開發，持續遷移中", "Built with the team and still in progress"),
+    slides: [
+      {
+        type: "gallery",
+        title: zh("新版首頁", "The new home page"),
+        lead: zh("Next.js 版本的電子書平台首頁，電腦與手機", "The Next.js e-book store, desktop and mobile"),
+        shots: [
+          { src: "/shots/readmoo-home.jpg", alt: zh("Readmoo 首頁", "Readmoo home page"), device: "desktop" },
+          { src: "/shots/readmoo-home-mobile.jpg", alt: zh("Readmoo 手機版首頁", "Readmoo home on mobile"), device: "mobile" },
+        ],
+      },
+      {
+        type: "points",
+        title: zh("為什麼要遷移", "Why migrate"),
+        lead: zh("目標：SEO、首屏速度，和長期的維護性", "Goals: SEO, first-load speed and long-term maintainability"),
+        items: [
+          { icon: "layers", title: zh("舊站：PHP＋React", "Old site: PHP + React"), text: zh("前後端綁在一起，改一頁要動很多地方", "Front and back end are tangled; one change touches many places") },
+          { icon: "gauge", title: zh("首屏與 SEO", "First load and SEO"), text: zh("改用伺服器渲染與快取，搜尋引擎和使用者都更快看到內容", "Server rendering and caching get content to users and crawlers sooner") },
+          { icon: "plug", title: zh("前後端分離", "Clean API boundary"), text: zh("新站只透過 API 跟後端溝通，前端可以獨立開發、部署", "The new site talks to the back end only through APIs, so it ships on its own") },
+        ],
+      },
+      {
+        type: "demo",
+        demo: "migration",
+        title: zh("架構：新舊並存、逐步遷移", "Architecture: run both, migrate gradually"),
+        lead: zh("還沒搬的頁面交給舊站，搬好的頁面由 Next.js 接手；使用者感覺不到切換", "Pages not yet migrated fall back to the old site; migrated pages are served by Next.js. Users never notice the switch"),
+      },
+      {
+        type: "points",
+        title: zh("關鍵做法", "Key decisions"),
+        items: [
+          { icon: "route", title: zh("rewrites 串起所有專案", "rewrites tie the projects together"), text: zh("活動專案、閱讀器、mooInk 登入頁都在主網域下，共用登入狀態", "Campaigns, the web reader and the mooInk login page all live under the main domain and share the session") },
+          { icon: "clock", title: zh("依平台選渲染策略", "Rendering per platform"), text: zh("主專案在 Amplify 用 ISR 快取；活動專案在 Vercel 用 PPR，靜態外殼先出現", "ISR on Amplify for the main app; PPR on Vercel for campaigns, so the static shell appears first") },
+          { icon: "globe", title: zh("多語系路由", "Localized routes"), text: zh("網址帶語系（zh-TW／en-US），舊網址用 redirects 導到新頁", "Locale in the URL (zh-TW / en-US); legacy URLs redirect to the new pages") },
+          { icon: "sparkle", title: zh("按需更新內容", "On-demand updates"), text: zh("後台可以指定重新產生頁面，不用等快取過期", "Pages can be regenerated on demand instead of waiting for the cache to expire") },
+        ],
+      },
+      {
+        type: "credit",
+        title: zh("我負責的部分", "What I owned"),
+        mine: [
+          zh("與同事逐頁重建頁面，前後端改以 API 溝通", "Rebuilt pages with teammates, moving all data access to APIs"),
+          zh("活動專案的 rewrites 串接", "The rewrite that serves the campaign project under the main domain"),
+          zh("mooInk 登入頁同網域代理、網頁閱讀器代理", "Same-origin proxies for the mooInk login page and the web reader"),
+          zh("身分驗證系統（見下一個作品）", "The identity system (next project)"),
+          zh("按需重新產生頁面（on-demand revalidation）", "On-demand revalidation"),
+        ],
+        team: zh("這是團隊專案：架構與大部分頁面由 3 位工程師共同完成", "A team effort: three engineers share the architecture and most pages"),
+      },
+    ],
+  },
+
+  // ───────────────────────── Readmoo：會員登入系統 ─────────────────────────
+  {
+    slug: "readmoo-auth",
+    kind: "company",
+    title: zh("Readmoo 會員登入系統", "Readmoo Sign-in System"),
+    subtitle: zh("用 AWS Amplify 接上既有的 Cognito，做出 Passkey、驗證碼、密碼都能用的多元登入", "Passkeys, one-time codes and passwords on top of an existing Cognito pool, built with AWS Amplify"),
+    period: "2025/4 – 2026/11",
+    role: zh("主導登入流程與會員中心", "Led the sign-in flow and account center"),
+    tags: ["Next.js", "AWS Amplify", "Cognito", "WebAuthn", "OAuth"],
+    coverIcon: "fingerprint",
+    accent: "#9b414b",
+    note: zh("2025/4 上線；2026/11 登入改由後端 API 處理，這裡介紹我主導開發的 Amplify 版本", "Live from April 2025; in November 2026 sign-in moved to a back-end API. This is the Amplify version I led"),
+    slides: [
+      {
+        type: "points",
+        title: zh("要解決的問題", "The problem"),
+        lead: zh("使用者常忘記密碼，但每個人習慣的登入方式不一樣", "People forget passwords, and everyone prefers a different way to sign in"),
+        items: [
+          { icon: "fingerprint", title: zh("Passkey（WebAuthn）", "Passkeys (WebAuthn)"), text: zh("用指紋或臉部辨識登入，不用記密碼", "Sign in with a fingerprint or face, no password to remember") },
+          { icon: "shield", title: zh("多種方式任選", "Choose your method"), text: zh("密碼、Email／手機驗證碼、Google、Apple、Facebook 等第三方登入", "Password, email / SMS codes, or Google, Apple, Facebook and more") },
+          { icon: "user", title: zh("自己管理帳號", "Self-service account"), text: zh("在會員中心新增 Passkey、設定密碼、綁定手機和第三方帳號", "Add passkeys, set a password, verify a phone and link accounts in settings") },
+        ],
+      },
+      {
+        type: "demo",
+        demo: "login",
+        title: zh("登入流程：先問帳號，再選方式", "Flow: ask who, then how"),
+        lead: zh("點點看！系統依帳號能用的方式排出選項：有 Passkey 就優先 Passkey；預設免密碼", "Try it: options depend on what the account supports. Passkey first if one exists; passwordless by default"),
+      },
+      {
+        type: "gallery",
+        title: zh("實際的登入頁", "The real sign-in page"),
+        lead: zh("先輸入帳號，再選登入方式；第三方登入與 QR Code 也在同一頁", "Enter who you are first, then how; social and QR code sign-in live on the same page"),
+        shots: [
+          { src: "/shots/readmoo-signin.jpg", alt: zh("Readmoo 登入頁", "Readmoo sign-in page"), device: "desktop", caption: zh("目前線上版本（2026/11 改接後端 API 後）", "Current version, after the Nov 2026 move to a back-end API") },
+          { src: "/shots/readmoo-signin-mobile.jpg", alt: zh("Readmoo 手機版登入頁", "Readmoo sign-in on mobile"), device: "mobile" },
+        ],
+      },
+      {
+        type: "points",
+        title: zh("技術設計", "Technical design"),
+        items: [
+          { icon: "layers", title: zh("接上既有 Cognito", "Reuse the existing Cognito"), text: zh("用 Amplify Gen 2 的 referenceAuth 連到現有使用者池，會員資料不用搬家", "Amplify Gen 2 referenceAuth connects to the existing user pool, so no member data had to move") },
+          { icon: "key", title: zh("選擇式免密碼流程", "Choice-based passwordless"), text: zh("Cognito USER_AUTH：先取得可用的驗證方式，再用 Passkey、Email／簡訊驗證碼或密碼確認", "Cognito USER_AUTH returns the available factors; the user confirms with a passkey, email/SMS code or password") },
+          { icon: "lock", title: zh("Token 存在 Cookie", "Tokens in cookies"), text: zh("伺服器端也能判斷登入狀態，頁面渲染時就知道是誰", "The server can read the session, so pages render for the right user") },
+          { icon: "device", title: zh("裝置支援偵測", "Device support checks"), text: zh("先檢查瀏覽器能不能用 Passkey，不能用就自動改走驗證碼", "Detect passkey support first and fall back to codes when it is missing") },
+        ],
+      },
+      {
+        type: "challenges",
+        title: zh("遇到的挑戰", "Challenges"),
+        items: [
+          { title: zh("裝置相容性", "Device support"), problem: zh("舊電腦、部分瀏覽器不支援 Passkey，錯誤訊息五花八門", "Older computers and some browsers lack passkeys, with many different error types"), solution: zh("先偵測支援度再顯示選項，並把各種 WebAuthn 錯誤整理成看得懂的訊息", "Check support before offering it, and map WebAuthn errors to clear messages") },
+          { title: zh("第三方登入卡住", "Stuck social sign-in"), problem: zh("使用者中途關掉第三方登入，回來後取得登入狀態會一直等", "If a user abandons social sign-in, reading the session afterwards could hang"), solution: zh("加上逾時處理，並擋掉重複送出的授權請求", "Added a timeout and blocked duplicate authorize requests") },
+          { title: zh("帳號整合", "Account merging"), problem: zh("同一個人可能用不同方式註冊過多個帳號", "One person may have signed up several times with different methods"), solution: zh("串接帳號合併 API，並陸續加入 PChome、UDN 等合作登入", "Integrated the account-merge API and added partner sign-ins such as PChome and UDN") },
+        ],
+      },
+      {
+        type: "credit",
+        title: zh("我負責的部分", "What I owned"),
+        mine: [
+          zh("Amplify 串接既有 Cognito、登入原型（2025/4）", "Amplify setup on the existing Cognito and the first prototype (Apr 2025)"),
+          zh("登入／註冊的步驟流程與畫面", "Sign-in and sign-up step flow and screens"),
+          zh("Passkey 新增、命名、刪除與支援度偵測", "Passkey add / rename / delete and support detection"),
+          zh("會員中心「帳戶與安全」：密碼、手機驗證、第三方帳號綁定", "Account & security settings: password, phone verification, linked accounts"),
+          zh("PChome、UDN 第三方登入與帳號合併", "PChome and UDN sign-in, account merging"),
+        ],
+        team: zh("與一位同事共同開發；舊站的登入同步由同事負責", "Co-built with a teammate, who owned sign-in sync with the legacy site"),
+      },
+    ],
+  },
+
+  // ───────────────────────── mooInk 跨裝置 SSO ─────────────────────────
+  {
+    slug: "mooink-sso",
+    kind: "company",
+    title: zh("mooInk 跨裝置 SSO", "mooInk Cross-device SSO"),
+    subtitle: zh("用 Next.js Route Handlers 呼叫 Cognito SDK，讓閱讀器和 App 共用同一個網頁登入頁", "One web login page for e-readers and apps, built on Next.js Route Handlers and the Cognito SDK"),
+    period: "2026/2 – 2026/11",
+    role: zh("設計並實作登入 API；後續負責登入頁前端", "Designed and built the login API; later owned the login page"),
+    tags: ["Next.js Route Handlers", "Cognito SDK", "OAuth 2.0", "PKCE", "AWS WAF", "CloudWatch"],
+    coverIcon: "device",
+    accent: "#a9c6e2",
+    note: zh("第一代 API 2026/2 上線，2026/11 由後端 OAuth 服務取代；之後我負責把登入頁接上新版 API", "The first-generation API went live in Feb 2026 and was replaced by a back-end OAuth service in Nov 2026; I then moved the login page onto it"),
+    slides: [
+      {
+        type: "points",
+        title: zh("背景", "Background"),
+        items: [
+          { icon: "device", title: zh("每個裝置各做一套登入", "Every device had its own login"), text: zh("App、電子書閱讀器各自維護登入功能，改一次要改好幾份", "The app and the e-readers each maintained login, so every change was repeated") },
+          { icon: "route", title: zh("統一成一個網頁登入頁", "One shared web login page"), text: zh("各裝置都導到同一個網頁登入，登入完再導回來", "Every device opens the same web login page and returns when done") },
+          { icon: "server", title: zh("我負責登入 API", "I owned the login API"), text: zh("第一次設計給多個裝置共用的 API，隱藏 Cognito 的細節", "My first API design: one layer every client uses, hiding Cognito details") },
+        ],
+      },
+      {
+        type: "demo",
+        demo: "sso",
+        title: zh("SSO 流程：token 只在伺服器端換發", "SSO flow: tokens never leave the server"),
+        lead: zh("按播放看一次完整流程：裝置只拿到一組一次性的 code", "Press play to walk through the flow: the device only ever receives a one-time code"),
+        notes: [
+          { icon: "check", title: zh("導回網址檢查", "Redirect checks"), text: zh("只導回伺服器設定好的網址，並檢查 client_id", "Redirect only to server-configured URLs and verify the client_id") },
+          { icon: "shield", title: zh("AWS WAF 流量限制", "AWS WAF rate limits"), text: zh("防止登入 API 被大量惡意請求攻擊", "Protect the login API from floods of malicious requests") },
+          { icon: "bug", title: zh("CloudWatch 查 log", "CloudWatch logs"), text: zh("Serverless 環境看不到本機，靠 log 排查，token 不寫進 log", "No local machine in serverless, so debug with logs, and keep tokens out of them") },
+        ],
+      },
+      {
+        type: "challenges",
+        title: zh("挑戰：從做畫面到設計 API", "Challenge: from screens to API design"),
+        items: [
+          { title: zh("第一次設計 API", "First API design"), problem: zh("要給 App、閱讀器多個裝置使用", "Several kinds of clients had to use it"), solution: zh("先定義各端都只對接同一層 API，隱藏 Cognito 細節", "Every client talks to one API layer that hides Cognito") },
+          { title: zh("安全性", "Security"), problem: zh("導向網址、惡意請求、帳號是否存在的資訊外洩，都是過去少碰的問題", "Open redirects, abusive traffic and account enumeration were new territory"), solution: zh("白名單檢查導回網址、WAF 限流、錯誤訊息不透露帳號是否存在", "Allowlisted redirects, WAF rate limits, and errors that don't reveal whether an account exists") },
+          { title: zh("舊裝置限制", "Old device limits"), problem: zh("閱讀器的 WebView 很舊，不支援部分 JavaScript 語法", "The e-reader WebView is old and lacks some JavaScript features"), solution: zh("密碼驗證改在伺服器端用 Admin 流程完成，前端也避開舊瀏覽器不支援的 CSS", "Moved password checks to a server-side admin flow and avoided CSS the old browser can't render") },
+        ],
+        takeaway: zh("收穫：從只做畫面的前端，開始完整理解認證流程、API 設計與安全性", "What I gained: from building screens to understanding auth flows, API design and security end to end"),
+      },
+      {
+        type: "credit",
+        title: zh("我負責的部分", "What I owned"),
+        mine: [
+          zh("第一代：登入、註冊、重設密碼、token 換發等 API（2026/2～9）", "Gen 1: sign-in, sign-up, password reset and token APIs (Feb–Sep 2026)"),
+          zh("安全強化：一次性 code、不透露帳號是否存在、log 去除 token、金鑰輪替", "Hardening: single-use codes, no account enumeration, token-free logs, safe key rotation"),
+          zh("第二代：登入頁改接新版 API，合併登入／註冊／重設密碼流程", "Gen 2: moved the login page to the new API and merged sign-in, sign-up and reset"),
+          zh("QR Code 登入、臨時密碼設定新密碼、舊會員帳號升級流程", "QR code sign-in, temporary-password reset and the account-upgrade flow"),
+        ],
+        team: zh("第二代的後端 OAuth 服務由其他同事開發", "Other teammates built the Gen 2 back-end OAuth service"),
+      },
+    ],
+  },
+
+  // ───────────────────────── Readmoo 活動平台 ─────────────────────────
+  {
+    slug: "readmoo-events",
+    kind: "company",
+    title: zh("Readmoo 活動平台", "Readmoo Campaign Platform"),
+    subtitle: zh("我一手建立的活動專案：獨立部署、共用主站登入，用模板快速做出投票、測驗、年度報告等活動", "A campaign platform I founded: deployed on its own, sharing the main site's login, with templates for votes, quizzes and annual reports"),
+    period: "2025/11 – now",
+    role: zh("專案發起人、主要開發者", "Founder and lead developer"),
+    tags: ["Next.js 16", "Cache Components / PPR", "Vercel", "Google Sheets", "Lottie", "Gemini API"],
+    cover: "/shots/events-collage.jpg",
+    coverIcon: "sparkle",
+    accent: "#ab8f36",
+    slides: [
+      {
+        type: "stats",
+        title: zh("一年多來的成果", "A year in numbers"),
+        lead: zh("第一個月由我獨自建立，之後成為 3 位工程師共用的活動平台", "I built it alone in the first month; it became the campaign engine for a team of three"),
+        items: [
+          { value: "22+", label: zh("上線的活動", "campaigns shipped") },
+          { value: "12", label: zh("我建立的活動", "campaigns I built") },
+          { value: "8", label: zh("可重複使用的模板", "reusable templates") },
+          { value: "4", label: zh("我發起的模板", "templates I started") },
+        ],
+      },
+      {
+        type: "gallery",
+        title: zh("我建立的活動", "Campaigns I built"),
+        lead: zh("每個活動都有自己的視覺，但共用同一套模板與登入", "Each campaign has its own look, on shared templates and the shared login"),
+        shots: [
+          { src: "/shots/events-tgf.jpg", alt: zh("2025 臺灣大眾小說人氣票選", "2025 Taiwan popular fiction poll"), device: "desktop", caption: zh("臺灣大眾小說人氣票選（投票模板）", "Popular fiction poll (voting template)") },
+          { src: "/shots/events-mwtrm.jpg", alt: zh("年度推理選書", "Mystery book of the year"), device: "desktop", caption: zh("與台灣推理作家協會合作的年度推理選書", "Mystery book of the year, with the Mystery Writers of Taiwan") },
+          { src: "/shots/events-bubu.jpg", alt: zh("BUBU的佈局！獨步20大哉問", "BUBU's Gambit: Apex Press 20th-anniversary quiz"), device: "desktop", caption: zh("與獨步文化合作的「BUBU的佈局！獨步20大哉問」（每日測驗）", "Daily quiz for Apex Press's 20th anniversary") },
+          { src: "/shots/events-awards.jpg", alt: zh("讀墨年度華文大獎", "Readmoo Award of the Year"), device: "desktop", caption: zh("讀墨年度華文大獎（我的投票模板）", "Readmoo Award of the Year (My Votes template)") },
+        ],
+      },
+      {
+        type: "gallery",
+        title: zh("投票頁：分類、搜尋、書單", "Voting: categories, search, book list"),
+        lead: zh("電腦和手機都能順暢投票；活動期間外會自動關閉", "Smooth voting on desktop and mobile; closes automatically outside the campaign window"),
+        shots: [
+          { src: "/shots/events-tgf-polling.jpg", alt: zh("投票頁的分類與票選書單", "Voting page categories and book list"), device: "desktop" },
+          { src: "/shots/events-tgf-mobile.jpg", alt: zh("活動手機版", "Campaign on mobile"), device: "mobile" },
+        ],
+      },
+      {
+        type: "demo",
+        demo: "events",
+        title: zh("架構：獨立專案，看起來在主站裡", "Architecture: separate app, seamless under the main site"),
+        lead: zh("使用者看到的是 readmoo.com/activities/…，其實由 Vercel 上的獨立專案負責", "Users see readmoo.com/activities/…, but a separate project on Vercel serves it"),
+      },
+      {
+        type: "points",
+        title: zh("活動模板", "Templates"),
+        lead: zh("新活動 = 建一個資料夾 + 一份 Google Sheet + 設定開放時間", "A new campaign = one folder + one Google Sheet + an open/close time"),
+        items: [
+          { icon: "vote", title: zh("投票活動", "Voting"), text: zh("我建立的 PollingCampaign，已用在 4 個活動", "PollingCampaign, which I built, powers four campaigns") },
+          { icon: "check", title: zh("每日測驗", "Daily quiz"), text: zh("日曆、作答、得獎紀錄；與同事共同開發，4 個活動使用", "Calendar, answers and prizes; co-built, used by four campaigns") },
+          { icon: "chart", title: zh("年度閱讀報告", "Annual reading report"), text: zh("依年份參數化的個人報告模組，並串接 Gemini 做 AI 互動", "A year-parameterised personal report module with a Gemini-powered feature") },
+          { icon: "heart", title: zh("我的投票紀錄", "My votes"), text: zh("跨活動彙整使用者自己的投票", "Collects a reader's votes across campaigns") },
+        ],
+      },
+      {
+        type: "points",
+        title: zh("讓行銷自己更新內容", "Marketing edits content themselves"),
+        items: [
+          { icon: "sheet", title: zh("Google Sheets 當後台", "Google Sheets as the CMS"), text: zh("活動文字、圖片、書單都寫在試算表，行銷不用等工程排程", "Copy, images and book lists live in a spreadsheet, so marketing doesn't wait for engineers") },
+          { icon: "clock", title: zh("時間到自動開放", "Opens on schedule"), text: zh("每個活動設定開始與結束時間，公司內部可以先預覽", "Each campaign has open and close times, with early preview inside the office") },
+          { icon: "gauge", title: zh("快取與即時更新", "Cached yet fresh"), text: zh("Cache Components 讓頁面先出現，內容更新後依標籤重新產生", "Cache Components show the page fast; content changes revalidate by tag") },
+        ],
+      },
+      {
+        type: "credit",
+        title: zh("我負責的部分", "What I owned"),
+        mine: [
+          zh("2025/11 建立專案：架構、存取控制、Google Sheets 串接、自動部署", "Founded the project in Nov 2025: architecture, access control, Sheets integration, CI/CD"),
+          zh("建立 12 個活動，例如台北國際書展、投票、測驗、年度問卷", "Built 12 campaigns, including the Taipei book fair, votes, quizzes and the annual survey"),
+          zh("投票、我的投票、年度報告模板；與同事共同開發測驗模板", "Voting, My Votes and annual-report templates; co-built the quiz template"),
+          zh("安全標頭與 CSP、Partial Prefetching、移除舊登入改用主站登入", "Security headers and CSP, partial prefetching, switching to the main site's login"),
+        ],
+        team: zh("目前由 3 位工程師共同維護；我是提交次數最多的開發者", "Now maintained by three engineers; I'm the top committer"),
+      },
+    ],
+  },
+
+  // ───────────────────────── CRM 系統 ─────────────────────────
+  {
+    slug: "crm",
+    kind: "company",
+    title: zh("CRM 權限管理後台", "CRM Admin Console"),
+    subtitle: zh("保險業合作夥伴的 CRM 後台：選單和按鈕都依使用者權限產生（公開的是展示版）", "An insurance partner CRM console where menus and buttons follow each user's permissions (public demo version)"),
+    period: "2023",
+    role: zh("前端開發", "Front-end"),
+    tags: ["Vue 3", "TypeScript", "Vuex", "Element Plus"],
+    cover: "/img/works_crm.gif",
+    accent: "#3d6d99",
+    links: { live: "https://daylilystudio.github.io/crm/", repo: "https://github.com/daylilystudio/crm" },
+    slides: [
+      {
+        type: "gallery",
+        title: zh("畫面", "Screens"),
+        lead: zh("展示帳號：admin／1234", "Demo account: admin / 1234"),
+        shots: [
+          { src: "/shots/crm-login.jpg", alt: zh("登入頁與驗證碼", "Login with captcha"), device: "desktop" },
+          { src: "/shots/crm-permission.jpg", alt: zh("人員權限頁", "Member permission page"), device: "desktop" },
+        ],
+      },
+      {
+        type: "points",
+        title: zh("依權限產生介面", "Permission-driven UI"),
+        items: [
+          { icon: "key", title: zh("從 JWT 讀權限", "Permissions from the JWT"), text: zh("登入後解析 token 裡的權限樹，產生側邊選單", "Decode the permission tree in the token to build the sidebar") },
+          { icon: "lock", title: zh("按鈕也看權限", "Buttons follow permissions"), text: zh("新增、編輯、刪除按鈕只在有權限時出現", "Create, edit and delete appear only when allowed") },
+          { icon: "users", title: zh("人員與角色兩種授權", "Per-member and per-role"), text: zh("可以針對個人或角色設定權限", "Grant permissions to people or to roles") },
+        ],
+      },
+      {
+        type: "points",
+        title: zh("技術重點", "Under the hood"),
+        items: [
+          { icon: "code", title: zh("型別安全的 Vue 3", "Type-safe Vue 3"), text: zh("Vuex 4 搭配 InjectionKey，provide／inject 也有型別", "Vuex 4 with an InjectionKey; typed provide / inject helpers") },
+          { icon: "check", title: zh("表單驗證", "Form validation"), text: zh("身分證字號檢查碼、日期區間驗證、圖形驗證碼", "Taiwan ID checksum, date ranges and a captcha") },
+          { icon: "moon", title: zh("好用的細節", "Usability details"), text: zh("深色模式、麵包屑、小螢幕自動收合側邊欄", "Dark mode, breadcrumbs, sidebar that collapses on small screens") },
+        ],
+      },
+    ],
+  },
+
+  // ───────────────────────── 插畫品牌網站 ─────────────────────────
+  {
+    slug: "daylily",
+    kind: "personal",
+    title: zh("插畫品牌網站", "Illustration Brand Site"),
+    subtitle: zh("Next.js 中英雙語，用 GSAP 讓插畫角色動起來", "Bilingual Next.js with GSAP bringing the characters to life"),
+    period: "2026",
+    role: zh("設計、插畫、開發一手包辦", "Design, illustration and development"),
+    tags: ["Next.js 16", "next-intl", "GSAP", "Cache Components", "NextAuth"],
+    cover: "/shots/daylily-home.jpg",
+    accent: "#e1cd8d",
+    links: { live: "https://daylily.tw" },
+    slides: [
+      {
+        type: "gallery",
+        title: zh("以插畫為主角的網站", "Illustration first"),
+        shots: [
+          { src: "/shots/daylily-home.jpg", alt: zh("Daylily 首頁", "Daylily home page"), device: "desktop" },
+          { src: "/shots/daylily-mobile.jpg", alt: zh("Daylily 手機版首頁", "Daylily home on mobile"), device: "mobile" },
+        ],
+      },
+      {
+        type: "points",
+        title: zh("做了什麼", "What I built"),
+        shot: { src: "/shots/daylily-role.jpg", alt: zh("角色介紹頁", "Character page"), device: "desktop" },
+        items: [
+          { icon: "sparkle", title: zh("GSAP 動畫", "GSAP animation"), text: zh("首頁視差山景、漂浮的角色和花瓣", "Parallax hills, floating characters and falling petals") },
+          { icon: "globe", title: zh("next-intl 多語系", "next-intl"), text: zh("繁體中文與英文切換，中文網址不加前綴", "Traditional Chinese and English; Chinese URLs stay prefix-free") },
+          { icon: "image", title: zh("next/image", "next/image"), text: zh("大量插畫圖片的載入優化", "Optimized loading for many large illustrations") },
+          { icon: "user", title: zh("會員互動", "Member fun"), text: zh("Google 登入後抽一隻角色，點牠會噴出粒子", "Sign in with Google to draw a character; tap it for a particle burst") },
+        ],
+      },
+      {
+        type: "challenges",
+        title: zh("動態挑戰", "Animation challenges"),
+        items: [
+          { title: zh("圖片還沒載完，粒子就噴出來", "Particles fired before images loaded"), problem: zh("第一次點角色時，粒子和 hover 圖片還沒下載完，動畫會閃一下空白", "On the first tap, particle and hover images weren't downloaded yet, so the burst flashed blank"), solution: zh("進入會員區時就在背景預載所有角色的圖片", "Preload every character's images in the background when the member area mounts") },
+          { title: zh("爆炸效果要適合各種螢幕", "A burst that fits every screen"), problem: zh("電腦上漂亮的爆炸範圍，到手機上粒子會直接飛出畫面", "A burst radius that looks right on desktop throws particles off a phone screen"), solution: zh("手機縮小爆炸半徑；粒子只用 transform 與 opacity 做動畫，結束後立刻移除元素", "Smaller radius on small screens; particles animate only transform and opacity and are removed when done") },
+          { title: zh("插畫構圖跟著寬度縮放", "Illustrations that scale as one"), problem: zh("角色和山景是很多張圖疊出來的，螢幕一變寬窄位置就跑掉", "Characters and hills are layered images that drift apart as the width changes"), solution: zh("用 container query 單位（cqw）設定位置和大小，整個構圖等比例縮放", "Position and size them in container-query units (cqw) so the whole scene scales together") },
+        ],
+      },
+    ],
+  },
+
+  // ───────────────────────── Meow Forest 電商 ─────────────────────────
+  {
+    slug: "meow-forest",
+    kind: "personal",
+    title: zh("Meow Forest 貓用品電商", "Meow Forest Shop"),
+    subtitle: zh("有個性的貓用品商店：完整購物流程加上自己的管理後台", "A cat-supplies shop with personality: full checkout flow plus its own admin"),
+    period: "2023",
+    role: zh("UI 設計與前端開發", "UI design and front-end"),
+    tags: ["Vue 3", "Pinia", "Tailwind CSS", "naive-ui", "Swiper"],
+    cover: "/img/works_meowforest.jpg",
+    accent: "#ab8f36",
+    links: { live: "https://daylilystudio.github.io/meowforest", repo: "https://github.com/daylilystudio/meowforest" },
+    slides: [
+      {
+        type: "gallery",
+        title: zh("畫面", "Screens"),
+        shots: [
+          { src: "/shots/meowforest-home.jpg", alt: zh("首頁", "Home page"), device: "desktop" },
+          { src: "/shots/meowforest-mobile.jpg", alt: zh("手機版首頁", "Home on mobile"), device: "mobile" },
+        ],
+      },
+      {
+        type: "points",
+        title: zh("功能", "Features"),
+        shot: { src: "/shots/meowforest-list.jpg", alt: zh("商品列表", "Product list"), device: "desktop" },
+        items: [
+          { icon: "cart", title: zh("完整購物流程", "Full purchase flow"), text: zh("購物車 → 結帳 → 付款，三步驟進度條與優惠券", "Cart → checkout → payment, with a progress bar and coupons") },
+          { icon: "heart", title: zh("收藏與小互動", "Favourites and delight"), text: zh("收藏存在 localStorage；加入購物車時圖示會晃動", "Favourites in localStorage; the cart icon wiggles when you add an item") },
+          { icon: "tools", title: zh("管理後台", "Admin"), text: zh("商品、訂單、優惠券管理，上傳圖片有進度條", "Products, orders and coupons, with upload progress") },
+        ],
+      },
+      {
+        type: "points",
+        title: zh("技術重點", "Under the hood"),
+        items: [
+          { icon: "layers", title: zh("Pinia 狀態管理", "Pinia store"), text: zh("快取商品、購物車與載入狀態", "Caches products, cart and loading state") },
+          { icon: "plug", title: zh("Axios 攔截器", "Axios interceptors"), text: zh("自動帶入登入 token，錯誤集中處理", "Attach the auth token automatically and handle errors in one place") },
+          { icon: "rocket", title: zh("部署後不壞掉", "Safe after redeploys"), text: zh("新版上線後舊的程式片段載入失敗時，自動重新整理一次", "If an old code chunk fails to load after a deploy, reload once automatically") },
+          { icon: "reset", title: zh("持續維護", "Kept up to date"), text: zh("2026 年升級 Tailwind 4、ESLint 10、Vite 與相依套件", "Upgraded to Tailwind 4, ESLint 10, Vite and dependencies in 2026") },
+        ],
+      },
+    ],
+  },
+
+  // ───────────────────────── 口罩地圖 ─────────────────────────
+  {
+    slug: "mask-map",
+    kind: "personal",
+    title: zh("台灣口罩地圖", "Taiwan Mask Map"),
+    subtitle: zh("疫情期間找附近還有口罩的藥局：從設計稿到地圖互動一手完成", "Find nearby pharmacies with masks in stock during COVID, from Figma to map interactions"),
+    period: "2022",
+    role: zh("UI 設計與前端開發", "UI design and front-end"),
+    tags: ["Vue 3", "Mapbox GL JS", "Turf.js", "Tailwind CSS", "Figma"],
+    cover: "/img/works_mask.jpg",
+    coverPosition: "top",
+    accent: "#9b414b",
+    links: { live: "https://daylilystudio.github.io/maskmap", repo: "https://github.com/daylilystudio/maskmap" },
+    slides: [
+      {
+        type: "gallery",
+        title: zh("畫面", "Screens"),
+        shots: [
+          { src: "/shots/maskmap-home.jpg", alt: zh("地圖與藥局列表", "Map and pharmacy list"), device: "desktop" },
+          { src: "/shots/maskmap-mobile.jpg", alt: zh("手機版", "Mobile"), device: "mobile" },
+        ],
+      },
+      {
+        type: "points",
+        title: zh("功能", "Features"),
+        items: [
+          { icon: "map", title: zh("5 公里內、由近到遠", "Within 5 km, nearest first"), text: zh("用 Turf.js 計算距離；不允許定位時改顯示前 50 間", "Turf.js distances; shows the first 50 when location is denied") },
+          { icon: "route", title: zh("地圖與列表連動", "Map and list in sync"), text: zh("點卡片地圖飛過去並開啟資訊；點地標列表捲到那張卡", "Tap a card to fly the map there; tap a marker to scroll to its card") },
+          { icon: "palette", title: zh("顏色看庫存", "Stock at a glance"), text: zh("充足、偏少、沒有三種顏色，卡片和地標一致", "Plenty, low and none use the same colours on cards and markers") },
+          { icon: "heart", title: zh("搜尋與收藏", "Search and favourites"), text: zh("依名稱、縣市篩選，常去的藥局可以加星號", "Filter by name or county and star your usual pharmacies") },
+        ],
+      },
+    ],
+  },
+];
+
+export const workBySlug = (slug?: string) => works.find((w) => w.slug === slug);

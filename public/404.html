@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta charset="UTF-8" />
+  <title>MingHsuan Portfolio</title>
+  <script>
+    // GitHub Pages 沒有 SPA 路由：把網址記下來，回首頁後由 main.tsx 還原（例如 /works/crm）
+    sessionStorage.setItem("spa-redirect", location.pathname + location.search + location.hash);
+    location.replace("/");
+  </script>
+</head>
+<body></body>
+</html>
