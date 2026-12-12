@@ -62,10 +62,10 @@ function Guestbook() {
         <p className="mt-6 rounded-2xl bg-white/10 p-4 text-sm text-white/70">{t(g.offline)}</p>
       ) : (
         <>
-          <form onSubmit={submit} className="mt-6 grid gap-3">
+          <form onSubmit={submit} className="mt-6 grid grid-cols-1 gap-3">
             {/* 欄位名稱放在 placeholder，排版比較短；aria-label 讓螢幕閱讀器仍知道是什麼欄位 */}
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={15} placeholder={t(g.name)} aria-label={t(g.name)} className="rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-base text-white outline-none placeholder:text-white/50 focus:border-gold focus:ring-2 focus:ring-gold/25" />
-            <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={72} rows={2} placeholder={t(g.message)} aria-label={t(g.message)} className="resize-none rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-base text-white outline-none placeholder:text-white/50 focus:border-gold focus:ring-2 focus:ring-gold/25" />
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={15} placeholder={t(g.name)} aria-label={t(g.name)} className="w-full min-w-0 rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-base text-white outline-none placeholder:text-white/50 focus:border-gold focus:ring-2 focus:ring-gold/25" />
+            <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={72} rows={2} placeholder={t(g.message)} aria-label={t(g.message)} className="w-full min-w-0 resize-none rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-base text-white outline-none placeholder:text-white/50 focus:border-gold focus:ring-2 focus:ring-gold/25" />
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-sm font-bold text-white/70">{t(g.color)}</span>
               {COLORS.map((c) => (
@@ -79,7 +79,7 @@ function Guestbook() {
             {error && <p className="text-sm font-bold text-red-light" role="alert">{t(g.required)}</p>}
           </form>
           <p className="mt-6 text-sm text-white/60">{list.length} {t(g.total)}</p>
-          <ul className="no-scrollbar -mx-2 mt-2 flex snap-x gap-3 overflow-x-auto px-2 pb-2" data-keys>
+          <ul className="no-scrollbar -mx-2 mt-2 flex snap-x scroll-px-2 gap-3 overflow-x-auto px-2 pb-2" data-keys>
             {list.map((m, i) => (
               <li key={i} className="w-56 shrink-0 snap-start rounded-2xl p-4 text-white ring-1 ring-white/15" style={{ backgroundColor: m.color }}>
                 <p className="truncate font-bold">{m.name}</p>
