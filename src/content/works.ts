@@ -180,7 +180,7 @@ export const works: Work[] = [
     slug: "mooink-sso",
     kind: "company",
     title: zh("mooInk 跨裝置 SSO", "mooInk Cross-device SSO"),
-    subtitle: zh("用 Next.js Route Handlers 呼叫 Cognito SDK，讓閱讀器和 App 共用同一個網頁登入頁", "One web login page for e-readers and apps, built on Next.js Route Handlers and the Cognito SDK"),
+    subtitle: zh("mooInk 電子書閱讀器型號很多，用 Next.js Route Handlers 呼叫 Cognito SDK，讓每一款閱讀器共用同一個網頁登入頁", "Many mooInk e-reader models, one shared web login page, built on Next.js Route Handlers and the Cognito SDK"),
     period: "2026/2 – 2026/11",
     role: zh("設計並實作登入 API；後續負責登入頁前端", "Designed and built the login API; later owned the login page"),
     tags: ["Next.js Route Handlers", "Cognito SDK", "OAuth 2.0", "PKCE", "AWS WAF", "CloudWatch"],
@@ -192,16 +192,16 @@ export const works: Work[] = [
         type: "points",
         title: zh("背景", "Background"),
         items: [
-          { icon: "device", title: zh("每個裝置各做一套登入", "Every device had its own login"), text: zh("App、電子書閱讀器各自維護登入功能，改一次要改好幾份", "The app and the e-readers each maintained login, so every change was repeated") },
-          { icon: "route", title: zh("統一成一個網頁登入頁", "One shared web login page"), text: zh("各裝置都導到同一個網頁登入，登入完再導回來", "Every device opens the same web login page and returns when done") },
-          { icon: "server", title: zh("我負責登入 API", "I owned the login API"), text: zh("第一次設計給多個裝置共用的 API，隱藏 Cognito 的細節", "My first API design: one layer every client uses, hiding Cognito details") },
+          { icon: "device", title: zh("每款閱讀器各做一套登入", "Every e-reader had its own login"), text: zh("mooInk 閱讀器有好多種型號，各自維護登入功能，改一次要改好幾份", "There are many mooInk e-reader models, each maintaining its own login, so every change was repeated") },
+          { icon: "route", title: zh("統一成一個網頁登入頁", "One shared web login page"), text: zh("每款閱讀器都導到同一個網頁登入，登入完再導回來", "Every e-reader opens the same web login page and returns when done") },
+          { icon: "server", title: zh("我負責登入 API", "I owned the login API"), text: zh("第一次設計給多款閱讀器共用的 API，隱藏 Cognito 的細節", "My first API design: one layer every e-reader uses, hiding Cognito details") },
         ],
       },
       {
         type: "demo",
         demo: "sso",
         title: zh("SSO 流程：token 只在伺服器端換發", "SSO flow: tokens never leave the server"),
-        lead: zh("按播放看一次完整流程：裝置只拿到一組一次性的 code", "Press play to walk through the flow: the device only ever receives a one-time code"),
+        lead: zh("按播放看一次完整流程：閱讀器只拿到一組一次性的 code", "Press play to walk through the flow: the e-reader only ever receives a one-time code"),
         notes: [
           { icon: "check", title: zh("導回網址檢查", "Redirect checks"), text: zh("只導回伺服器設定好的網址，並檢查 client_id", "Redirect only to server-configured URLs and verify the client_id") },
           { icon: "shield", title: zh("AWS WAF 流量限制", "AWS WAF rate limits"), text: zh("防止登入 API 被大量惡意請求攻擊", "Protect the login API from floods of malicious requests") },
@@ -212,7 +212,7 @@ export const works: Work[] = [
         type: "challenges",
         title: zh("挑戰：從做畫面到設計 API", "Challenge: from screens to API design"),
         items: [
-          { title: zh("第一次設計 API", "First API design"), problem: zh("要給 App、閱讀器多個裝置使用", "Several kinds of clients had to use it"), solution: zh("先定義各端都只對接同一層 API，隱藏 Cognito 細節", "Every client talks to one API layer that hides Cognito") },
+          { title: zh("第一次設計 API", "First API design"), problem: zh("要給多種型號的閱讀器共用", "Many e-reader models had to share it"), solution: zh("先定義每款閱讀器都只對接同一層 API，隱藏 Cognito 細節", "Every e-reader talks to one API layer that hides Cognito") },
           { title: zh("安全性", "Security"), problem: zh("導向網址、惡意請求、帳號是否存在的資訊外洩，都是過去少碰的問題", "Open redirects, abusive traffic and account enumeration were new territory"), solution: zh("白名單檢查導回網址、WAF 限流、錯誤訊息不透露帳號是否存在", "Allowlisted redirects, WAF rate limits, and errors that don't reveal whether an account exists") },
           { title: zh("舊裝置限制", "Old device limits"), problem: zh("閱讀器的 WebView 很舊，不支援部分 JavaScript 語法", "The e-reader WebView is old and lacks some JavaScript features"), solution: zh("密碼驗證改在伺服器端用 Admin 流程完成，前端也避開舊瀏覽器不支援的 CSS", "Moved password checks to a server-side admin flow and avoided CSS the old browser can't render") },
         ],

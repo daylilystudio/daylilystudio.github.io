@@ -6,7 +6,7 @@ import { useLang, type L } from "../../lib/i18n";
 import Icon, { type IconName } from "../Icon";
 
 const LANES: { icon: IconName; name: L }[] = [
-  { icon: "device", name: { zh: "裝置／App", en: "Device / app" } },
+  { icon: "device", name: { zh: "閱讀器", en: "E-reader" } },
   { icon: "globe", name: { zh: "網頁登入頁", en: "Web login page" } },
   { icon: "server", name: { zh: "Next.js API", en: "Next.js API" } },
   { icon: "lock", name: { zh: "Cognito", en: "Cognito" } },
@@ -14,14 +14,14 @@ const LANES: { icon: IconName; name: L }[] = [
 
 /** from → to：泳道編號；server：在伺服器端發生（用橘色標示） */
 const STEPS: { from: number; to: number; text: L; server?: boolean }[] = [
-  { from: 0, to: 3, text: { zh: "App 開始登入（帶 state 與 PKCE）", en: "The app starts sign-in (with state and PKCE)" } },
+  { from: 0, to: 3, text: { zh: "閱讀器開始登入（帶 state 與 PKCE）", en: "The e-reader starts sign-in (with state and PKCE)" } },
   { from: 3, to: 1, text: { zh: "導到統一的網頁登入頁", en: "Redirect to the shared web login page" } },
   { from: 1, to: 2, text: { zh: "使用者用密碼、驗證碼或 QR Code 登入", en: "User signs in with password, code or QR" } },
   { from: 2, to: 3, text: { zh: "伺服器端驗證，附上 IP 與裝置資訊做風險評估", en: "Server-side check, with IP and device info for risk scoring" }, server: true },
   { from: 2, to: 1, text: { zh: "只回傳一次性 code，token 留在伺服器", en: "Return a one-time code; tokens stay on the server" }, server: true },
   { from: 1, to: 3, text: { zh: "導回伺服器設定好的 callback", en: "Redirect to the server-configured callback" } },
   { from: 3, to: 2, text: { zh: "伺服器對伺服器換 token；code 只能用一次", en: "Server-to-server token exchange; the code works once" }, server: true },
-  { from: 3, to: 0, text: { zh: "App 用 PKCE 換到自己的 token，登入完成", en: "The app redeems its code with PKCE and is signed in" } },
+  { from: 3, to: 0, text: { zh: "閱讀器用 PKCE 換到自己的 token，登入完成", en: "The e-reader redeems its code with PKCE and is signed in" } },
 ];
 
 export default function SsoDemo() {

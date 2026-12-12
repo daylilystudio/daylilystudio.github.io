@@ -17,7 +17,7 @@ export default function Hero() {
   const bgScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.15]);
 
   return (
-    <section ref={ref} id="home" data-slide className="slide relative grid h-svh min-h-[560px] place-items-center overflow-hidden bg-[#243443] text-center grain">
+    <section ref={ref} id="home" data-slide className="slide relative grid h-svh min-h-[560px] place-items-center overflow-hidden bg-[#2b4058] text-center grain">
       <motion.div className="absolute inset-0" style={{ scale: bgScale }}>
         <FluidBackground />
       </motion.div>

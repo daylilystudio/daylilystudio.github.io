@@ -101,7 +101,7 @@ export default function Contact() {
       <div className="absolute inset-0 opacity-60"><FluidBackground /></div>
       <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-2">
         <div>
-          <Reveal><h2 className="marquee-text w-fit font-display text-5xl font-bold uppercase tracking-wide md:text-7xl">{t(contact.title)}</h2></Reveal>
+          <Reveal><h2 className="marquee-text w-fit font-display text-5xl font-bold uppercase tracking-wide md:text-7xl lg:text-[68px]">{t(contact.title)}</h2></Reveal>
           <ul className="mt-8 space-y-4">
             {contact.points.map((p, i) => (
               <Reveal key={i} delay={0.1 + i * 0.08}>

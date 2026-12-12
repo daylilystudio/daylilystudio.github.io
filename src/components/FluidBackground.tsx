@@ -5,7 +5,7 @@ import { Color, Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, 
 
 // 兩組配色：c0 最深的底、c1 中間、c2 亮部、c3 金色流光
 const PALETTES = {
-  blue: { c: ["#243443", "#3e5467", "#7a8fa1", "#b9a56e"] },
+  blue: { c: ["#2b4058", "#46658a", "#7f9cbd", "#c9ac5f"] },
   red: { c: ["#5a1f27", "#86343e", "#b65a64", "#d9b75a"] },
 } as const;
 type Tone = keyof typeof PALETTES;
@@ -128,7 +128,7 @@ export default function FluidBackground({ className = "", tone = "blue" }: { cla
     <div
       ref={ref}
       aria-hidden="true"
-      className={`absolute inset-0 overflow-hidden ${tone === "red" ? "bg-[radial-gradient(circle_at_30%_30%,#b65a64_0%,#86343e_35%,#5a1f27_75%)]" : "bg-[radial-gradient(circle_at_30%_30%,#7a8fa1_0%,#3e5467_35%,#243443_75%)]"} ${className}`}
+      className={`absolute inset-0 overflow-hidden ${tone === "red" ? "bg-[radial-gradient(circle_at_30%_30%,#b65a64_0%,#86343e_35%,#5a1f27_75%)]" : "bg-[radial-gradient(circle_at_30%_30%,#7f9cbd_0%,#46658a_35%,#2b4058_75%)]"} ${className}`}
     />
   );
 }
