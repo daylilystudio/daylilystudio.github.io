@@ -70,7 +70,6 @@ export function EventsDiagram() {
     { zh: "確認請求來自主站", en: "Request came through the main site" },
     { zh: "活動開放／結束時間", en: "Campaign open / close time" },
     { zh: "公司網路可提前預覽", en: "Early preview on the office network" },
-    { zh: "合作夥伴預覽連結", en: "Preview links for partners" },
   ];
   const light = "bg-white text-ink shadow-sm ring-1 ring-ink/5";
   return (
@@ -78,16 +77,16 @@ export function EventsDiagram() {
       <div className="rounded-[2rem] bg-ink p-5 text-white md:p-8">
         <div className="flex flex-col lg:flex-row lg:items-center">
           <Box icon="users" title={t({ zh: "使用者", en: "Reader" })} sub="/activities/…" className="lg:w-36 lg:shrink-0 xl:w-40" />
-          <Connector className="lg:max-w-12 lg:min-w-8" />
-          <Box icon="route" tone="main" title={t({ zh: "主站轉發", en: "Main site rewrite" })} sub={t({ zh: "加上驗證標頭，轉給活動專案", en: "Adds a verification header and forwards" })} className="lg:w-44 lg:shrink-0 xl:w-52" />
-          <Connector tone="orange" className="lg:max-w-12 lg:min-w-8" />
-          <Box icon="shield" tone="accent" title={t({ zh: "活動專案的關卡", en: "Campaign gatekeeper" })} className="lg:min-w-52 lg:flex-1">
+          <Connector className="lg:max-w-12 lg:min-w-5" />
+          <Box icon="route" tone="main" title={t({ zh: "主站轉發", en: "Main site rewrite" })} sub={t({ zh: "加上驗證標頭，轉給活動專案", en: "Adds a verification header and forwards" })} className="lg:w-[228px] lg:shrink-0 xl:w-60" />
+          <Connector tone="orange" className="lg:max-w-12 lg:min-w-5" />
+          <Box icon="shield" tone="accent" title={t({ zh: "活動專案的關卡", en: "Campaign gatekeeper" })} className="lg:min-w-48 lg:flex-1">
             <ul className="mt-3 space-y-1.5 text-sm">
               {gates.map((g, i) => <li key={i} className="flex items-center gap-2"><Icon name="check" className="size-4 shrink-0" strokeWidth={3} />{t(g)}</li>)}
             </ul>
           </Box>
-          <Connector tone="orange" className="lg:max-w-12 lg:min-w-8" />
-          <Box icon="gauge" tone="main" title={t({ zh: "活動頁面", en: "Campaign page" })} sub={t({ zh: "PPR：靜態外殼先出現，再補上會員資料", en: "PPR: static shell first, member data streams in" })} meta={t({ zh: "共用主站登入", en: "Shares main-site login" })} className="lg:w-44 lg:shrink-0 xl:w-52" />
+          <Connector tone="orange" className="lg:max-w-12 lg:min-w-5" />
+          <Box icon="gauge" tone="main" title={t({ zh: "活動頁面", en: "Campaign page" })} sub={t({ zh: "PPR：靜態外殼先出現，再補上會員資料", en: "PPR: static shell first, member data streams in" })} meta={t({ zh: "共用主站登入", en: "Shares main-site login" })} className="lg:w-40 lg:shrink-0 xl:w-52" />
         </div>
         <div className="mt-8 grid gap-3 border-t border-white/10 pt-6 md:grid-cols-3">
           {[

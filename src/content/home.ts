@@ -16,7 +16,7 @@ export const ui = {
   view: { zh: "看作品", en: "View project" },
   company: { zh: "公司專案", en: "Company project" },
   personal: { zh: "個人作品", en: "Personal project" },
-  live: { zh: "線上網站", en: "Live site" },
+  live: { zh: "展示網站", en: "Demo site" },
   repo: { zh: "原始碼", en: "Source" },
   nextWork: { zh: "下一個作品", en: "Next work" },
   allWorks: { zh: "全部作品", en: "All works" },
