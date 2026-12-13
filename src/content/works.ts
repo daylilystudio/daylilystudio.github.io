@@ -117,7 +117,7 @@ export const works: Work[] = [
     slug: "readmoo-auth",
     kind: "company",
     title: zh("會員登入系統", "Sign-in System"),
-    subtitle: zh("用 AWS Amplify 接上既有的 Cognito，做出 Passkey、驗證碼、密碼都能用的多元登入", "Passkeys, one-time codes and passwords on top of an existing Cognito pool, built with AWS Amplify"),
+    subtitle: zh("用 AWS Amplify 接上既有的 Cognito User Pool，做出 Passkey、驗證碼、密碼都能用的多元登入", "Passkeys, one-time codes and passwords on top of an existing Cognito User Pool, built with AWS Amplify"),
     period: "2025/4 – 2026/11",
     role: zh("主導登入流程與會員中心", "Led the sign-in flow and account center"),
     tags: ["Next.js", "AWS Amplify", "Cognito", "WebAuthn", "OAuth"],
@@ -205,7 +205,7 @@ export const works: Work[] = [
         items: [
           { icon: "device", title: zh("每款閱讀器各做一套登入", "Every e-reader had its own login"), text: zh("mooInk 閱讀器有好多種型號，各自維護登入功能，改一次要改好幾份", "There are many mooInk e-reader models, each maintaining its own login, so every change was repeated") },
           { icon: "route", title: zh("統一成一個網頁登入頁", "One shared web login page"), text: zh("每款閱讀器都導到同一個網頁登入，登入完再導回來", "Every e-reader opens the same web login page and returns when done") },
-          { icon: "server", title: zh("我負責登入 API", "I owned the login API"), text: zh("第一次設計給多款閱讀器共用的 API，隱藏 Cognito 的細節", "My first API design: one layer every e-reader uses, hiding Cognito details") },
+          { icon: "server", title: zh("我負責登入 API", "I owned the login API"), text: zh("登入頁背後的登入、註冊、重設密碼 API，以及閱讀器最後換 token 的 API", "The sign-in, sign-up and password-reset APIs behind the page, plus the token API the e-readers call at the end") },
         ],
       },
       {
@@ -233,9 +233,9 @@ export const works: Work[] = [
         type: "challenges",
         title: zh("挑戰：從做畫面到設計 API", "Challenge: from screens to API design"),
         items: [
-          { title: zh("第一次設計 API", "First API design"), problem: zh("要給多種型號的閱讀器共用", "Many e-reader models had to share it"), solution: zh("先定義每款閱讀器都只對接同一層 API，隱藏 Cognito 細節", "Every e-reader talks to one API layer that hides Cognito") },
+          { title: zh("第一次設計 API", "First API design"), problem: zh("要決定 API 怎麼切：哪些給登入頁用、哪些給閱讀器用", "Deciding how to split the API: what the login page calls and what the e-readers call"), solution: zh("閱讀器只對接標準 OAuth 的 code 換 token；登入、註冊、重設密碼只給登入頁用，Cognito 的細節都留在伺服器端", "E-readers only use the standard OAuth code-for-token exchange; sign-in, sign-up and reset are for the login page alone, and Cognito details stay on the server") },
           { title: zh("安全性", "Security"), problem: zh("導向網址、惡意請求、帳號是否存在的資訊外洩，都是過去少碰的問題", "Open redirects, abusive traffic and account enumeration were new territory"), solution: zh("白名單檢查導回網址、WAF 限流、錯誤訊息不透露帳號是否存在", "Allowlisted redirects, WAF rate limits, and errors that don't reveal whether an account exists") },
-          { title: zh("舊裝置限制", "Old device limits"), problem: zh("閱讀器的 WebView 很舊，不支援部分 JavaScript 語法", "The e-reader WebView is old and lacks some JavaScript features"), solution: zh("密碼驗證改在伺服器端用 Admin 流程完成，前端也避開舊瀏覽器不支援的 CSS", "Moved password checks to a server-side admin flow and avoided CSS the old browser can't render") },
+          { title: zh("舊裝置限制", "Old device limits"), problem: zh("閱讀器的 WebView 很舊：跑不動 Cognito 在瀏覽器端做的密碼加密驗證（SRP），有些 CSS 也顯示不出來", "The e-reader WebView is old: it can't run Cognito's in-browser encrypted password check (SRP), and some CSS doesn't render"), solution: zh("密碼改由伺服器帶 AWS 權限向 Cognito 驗證，前端只負責送出；畫面改用舊瀏覽器支援的 CSS 寫法", "The server checks the password with Cognito using AWS credentials while the page only submits it, and the layout sticks to CSS the old browser supports") },
         ],
         takeaway: zh("收穫：從只做畫面的前端，開始完整理解認證流程、API 設計與安全性", "What I gained: from building screens to understanding auth flows, API design and security end to end"),
       },
