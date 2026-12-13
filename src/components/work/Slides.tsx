@@ -48,7 +48,7 @@ export function SlideView({ slide, no, total, work }: { slide: Slide; no: number
       const desktop = slide.shots.filter((s) => s.device !== "mobile");
       return (
         <Frame {...frame}>
-          <div className={`grid items-center gap-8 ${mobile.length && desktop.length ? "md:grid-cols-[1fr_auto]" : desktop.length > 1 ? "md:grid-cols-2" : ""}`}>
+          <div className={`grid items-center gap-8 ${mobile.length && desktop.length ? "md:grid-cols-[1fr_auto]" : desktop.length > 1 ? "md:grid-cols-2" : mobile.length > 1 ? "grid-cols-2 items-start gap-6 md:flex md:justify-center md:gap-10" : ""}`}>
             {desktop.map((s, i) => <Reveal key={s.src} delay={i * 0.1}><DeviceShot shot={s} /></Reveal>)}
             {mobile.map((s, i) => <Reveal key={s.src} delay={0.15 + i * 0.1}><DeviceShot shot={s} className="md:w-[220px]" /></Reveal>)}
           </div>

@@ -42,7 +42,7 @@ export function MigrationDiagram() {
   const { t } = useLang();
   const targets: { label: string; tone: "teal" | "orange" | "muted"; icon: IconName; title: L; sub: L; meta?: string; box: "accent" | "default" | "old" }[] = [
     { label: "rewrites", tone: "orange", icon: "sparkle", title: { zh: "活動專案", en: "Campaign project" }, sub: { zh: "獨立的 Next.js 專案，共用登入狀態", en: "Separate Next.js app sharing the session" }, meta: "Vercel · PPR", box: "accent" },
-    { label: "rewrites", tone: "teal", icon: "device", title: { zh: "mooInk 登入頁、網頁閱讀器", en: "mooInk login, web reader" }, sub: { zh: "同網域代理，避免跨網域問題", en: "Proxied same-origin to avoid cross-site issues" }, box: "default" },
+    { label: "rewrites", tone: "teal", icon: "device", title: { zh: "mooInk 登入頁、看書網頁", en: "mooInk login, web reader" }, sub: { zh: "同網域代理，避免跨網域問題", en: "Proxied same-origin to avoid cross-site issues" }, box: "default" },
     { label: "fallback", tone: "muted", icon: "layers", title: { zh: "readmoo.com 舊站", en: "Legacy readmoo.com" }, sub: { zh: "PHP＋React，還沒遷移的頁面", en: "PHP + React, pages not yet migrated" }, meta: t({ zh: "逐步淘汰", en: "Being retired" }), box: "old" },
   ];
   return (

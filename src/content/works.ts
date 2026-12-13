@@ -44,7 +44,7 @@ export const works: Work[] = [
     kind: "company",
     title: zh("Readmoo 官網 Next.js 遷移", "Readmoo: Migrating to Next.js"),
     subtitle: zh("新舊系統並存，逐頁把電子書平台搬到 Next.js App Router", "Moving an e-book platform to Next.js App Router, page by page, while the old site keeps running"),
-    period: "2024 – now",
+    period: "2025 – now",
     role: zh("團隊開發", "Team project"),
     tags: ["Next.js App Router", "ISR", "rewrites", "AWS Amplify", "i18n"],
     cover: "/shots/readmoo-home.jpg",
@@ -79,12 +79,23 @@ export const works: Work[] = [
       },
       {
         type: "points",
-        title: zh("關鍵做法", "Key decisions"),
+        title: zh("技術做法", "How it works"),
         items: [
-          { icon: "route", title: zh("rewrites 串起所有專案", "rewrites tie the projects together"), text: zh("活動專案、閱讀器、mooInk 登入頁都在主網域下，共用登入狀態", "Campaigns, the web reader and the mooInk login page all live under the main domain and share the session") },
+          { icon: "route", title: zh("rewrites 串起所有專案", "rewrites tie the projects together"), text: zh("活動專案、看書網頁、mooInk 登入頁都在主網域下，共用登入狀態", "Campaigns, the web reader and the mooInk login page all live under the main domain and share the session") },
           { icon: "clock", title: zh("依平台選渲染策略", "Rendering per platform"), text: zh("主專案在 Amplify 用 ISR 快取；活動專案在 Vercel 用 PPR，靜態外殼先出現", "ISR on Amplify for the main app; PPR on Vercel for campaigns, so the static shell appears first") },
-          { icon: "globe", title: zh("多語系路由", "Localized routes"), text: zh("網址帶語系（zh-TW／en-US），舊網址用 redirects 導到新頁", "Locale in the URL (zh-TW / en-US); legacy URLs redirect to the new pages") },
-          { icon: "sparkle", title: zh("按需更新內容", "On-demand updates"), text: zh("後台可以指定重新產生頁面，不用等快取過期", "Pages can be regenerated on demand instead of waiting for the cache to expire") },
+          { icon: "globe", title: zh("多語系路由", "Localized routes"), text: zh("網址帶語系（zh-TW／en-US）；改版後網址有變的頁面（例如 /book/… 改為 /product/…），舊網址自動轉到新頁，舊連結和搜尋排名不會失效", "Locale in the URL (zh-TW / en-US). Where a page's URL changed (such as /book/… to /product/…), the old URL redirects to the new one, so old links and search rankings keep working") },
+          { icon: "sparkle", title: zh("按需更新快取", "On-demand cache refresh"), text: zh("頁面用 ISR 快取，平常要等過期才會更新；編輯在後台改了內容，可以直接清掉相關頁面的快取，新內容馬上就會出現", "Pages are cached with ISR and normally refresh only when the cache expires. After editors change content, they can clear the affected pages' cache from the admin panel and the update shows up right away") },
+        ],
+      },
+      {
+        type: "points",
+        title: zh("效能優化", "Performance"),
+        lead: zh("起因是發現首頁在小手機上載入很慢：從手機端的載入體積、圖片和捲動，一路查到伺服器冷啟動，逐一修掉", "It started when the home page loaded slowly on small phones. I traced it from payload size, images and scrolling on the phone all the way to server cold starts, and fixed each one"),
+        items: [
+          { icon: "code", title: zh("全站 HTML 減少約 75%", "Site-wide HTML down about 75%"), text: zh("全站共用的按鈕樣式設定讓每個按鈕都帶著整包 CSS，頁面大半都是 inline CSS，還有數千個用不到的隱藏節點；改用 MUI variants 只產生實際用到的樣式，首頁 HTML 從 4.8MB 降到 1.1MB", "A shared button theme setting made every button carry the full style matrix, so most of each page was inline CSS, plus thousands of hidden nodes nobody used. MUI variants now generate only the styles in use; the home page HTML went from 4.8MB to 1.1MB") },
+          { icon: "layers", title: zh("載入體積", "Smaller bundles"), text: zh("icon 套件（1.35MB）與電話號碼套件移出每頁都要載的共用 bundle；Sentry 移出伺服器端打包，首頁 chunk 減半", "The icon package (1.35MB) and the phone-number package left the bundle every page loads; moving Sentry out of the server bundle halved the home-page chunk") },
+          { icon: "device", title: zh("首屏圖片與手機捲動", "Images and mobile scrolling"), text: zh("依用途細分圖片載入優先順序，首屏外的 logo 延遲載入；書籍輪播改成閒置時才逐一掛載，手機 header 拿掉毛玻璃、減少整頁重算，捲動更順", "Image loading priorities set per role, with off-screen logos lazy-loaded; book carousels mount one at a time when the browser is idle, and on mobile a header without backdrop blur and fewer full-page style recalcs make scrolling smooth") },
+          { icon: "server", title: zh("伺服器冷啟動", "Server cold starts"), text: zh("網站跑在 serverless 上，新開的機器要先啟動、載入程式，第一位訪客得等它準備好。關閉全站路由預載、提前載入 jsdom 後，這段等待從 8.86 秒降到 1.13 秒", "The site runs on serverless, so a freshly started machine has to boot and load code before it can answer its first visitor. Turning off route preloading and loading jsdom up front cut that wait from 8.86s to 1.13s") },
         ],
       },
       {
@@ -92,10 +103,9 @@ export const works: Work[] = [
         title: zh("我負責的部分", "What I owned"),
         mine: [
           zh("與同事逐頁重建頁面，前後端改以 API 溝通", "Rebuilt pages with teammates, moving all data access to APIs"),
-          zh("活動專案的 rewrites 串接", "The rewrite that serves the campaign project under the main domain"),
-          zh("mooInk 登入頁同網域代理、網頁閱讀器代理", "Same-origin proxies for the mooInk login page and the web reader"),
+          zh("用 rewrites 把活動專案、mooInk 登入頁和看書網頁接到主網域下", "Used rewrites to serve the campaign project, the mooInk login page and the web reader from the main domain"),
           zh("身分驗證系統（見下一個作品）", "The identity system (next project)"),
-          zh("首頁效能優化：CSS 減少 94%、修復 CDN 快取失效、改善伺服器冷啟動", "Home page performance: 94% less CSS, a fix for lost CDN caching, faster server cold starts"),
+          zh("效能優化：全站 HTML 瘦身、載入體積、手機捲動與冷啟動", "Performance: leaner HTML site-wide, smaller bundles, smoother mobile scrolling and faster cold starts"),
         ],
         team: zh("這是團隊專案：架構與頁面由 3 位工程師共同完成", "A team effort: three engineers share the architecture and pages"),
       },
@@ -182,11 +192,12 @@ export const works: Work[] = [
     title: zh("mooInk 跨裝置 SSO", "mooInk Cross-device SSO"),
     subtitle: zh("mooInk 電子書閱讀器型號很多，用 Next.js Route Handlers 呼叫 Cognito SDK，讓每一款閱讀器共用同一個網頁登入頁", "Many mooInk e-reader models, one shared web login page, built on Next.js Route Handlers and the Cognito SDK"),
     period: "2026/2 – 2026/11",
-    role: zh("設計並實作登入 API；後續負責登入頁前端", "Designed and built the login API; later owned the login page"),
+    role: zh("設計並實作第一代登入 API", "Designed and built the first-generation login API"),
     tags: ["Next.js Route Handlers", "Cognito SDK", "OAuth 2.0", "PKCE", "AWS WAF", "CloudWatch"],
+    cover: "/shots/mooink-cover.jpg",
     coverIcon: "device",
     accent: "#a9c6e2",
-    note: zh("第一代 API 2026/2 上線，2026/11 由後端 OAuth 服務取代；之後我負責把登入頁接上新版 API", "The first-generation API went live in Feb 2026 and was replaced by a back-end OAuth service in Nov 2026; I then moved the login page onto it"),
+    note: zh("第一代 API 2026/2 上線，2026/11 由後端 OAuth 服務取代，之後我負責把登入頁接上新版 API。這裡介紹我設計的第一代 API", "The first-generation API went live in Feb 2026 and was replaced by a back-end OAuth service in Nov 2026, after which I moved the login page onto the new API. This page covers the first-generation API I designed"),
     slides: [
       {
         type: "points",
@@ -209,6 +220,16 @@ export const works: Work[] = [
         ],
       },
       {
+        type: "gallery",
+        title: zh("閱讀器上的登入頁", "The login page on the e-reader"),
+        lead: zh("使用者在閱讀器上看到的畫面，背後呼叫的就是我做的登入 API", "What readers see on the e-reader; behind it, every step calls the login API I built"),
+        shots: [
+          { src: "/shots/mooink-signin.jpg", alt: zh("選擇登入方式", "Choosing how to sign in"), device: "mobile", caption: zh("選擇登入方式", "Choose a method") },
+          { src: "/shots/mooink-email.jpg", alt: zh("輸入 email", "Entering an email"), device: "mobile", caption: zh("輸入 email", "Enter an email") },
+          { src: "/shots/mooink-password.jpg", alt: zh("輸入密碼，或改用驗證碼", "Password, or switch to a one-time code"), device: "mobile", caption: zh("密碼或驗證碼", "Password or code") },
+        ],
+      },
+      {
         type: "challenges",
         title: zh("挑戰：從做畫面到設計 API", "Challenge: from screens to API design"),
         items: [
@@ -222,12 +243,9 @@ export const works: Work[] = [
         type: "credit",
         title: zh("我負責的部分", "What I owned"),
         mine: [
-          zh("第一代：登入、註冊、重設密碼、token 換發等 API", "Gen 1: sign-in, sign-up, password reset and token APIs"),
+          zh("登入、註冊、重設密碼、token 換發等 API", "Sign-in, sign-up, password reset and token APIs"),
           zh("安全強化：一次性 code、不透露帳號是否存在、log 去除 token、金鑰輪替", "Hardening: single-use codes, no account enumeration, token-free logs, safe key rotation"),
-          zh("第二代：登入頁改接新版 API，合併登入／註冊／重設密碼流程", "Gen 2: moved the login page to the new API and merged sign-in, sign-up and reset"),
-          zh("QR Code 登入、臨時密碼設定新密碼、舊會員帳號升級流程", "QR code sign-in, temporary-password reset and the account-upgrade flow"),
         ],
-        team: zh("第二代的 OAuth 服務由後端同事開發", "Back-end teammates built the Gen 2 OAuth service"),
       },
     ],
   },
